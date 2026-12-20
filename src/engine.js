@@ -9,17 +9,31 @@
 //     exact reviewer decision (or absence of one) that produced it.
 'use strict';
 
-import { assertReasoningPath, assertReviewerDecisions } from './model.js';
+import { assertReasoningPath, assertReviewerDecisions, evidenceMatches } from './model.js';
 
-export const ENGINE_VERSION = '2.0.0';
+export const ENGINE_VERSION = '2.0.2-rc.1';
 
 export function compare(pathA, pathB, decisions = []) {
   assertReasoningPath(pathA, 'pathA');
   assertReasoningPath(pathB, 'pathB');
-  assertReviewerDecisions(decisions, pathA, pathB, 'decisions');
+  // Evidence IDs are only comparable inside a single case and packet. Keep
+  // these invariants in the engine so API/CLI callers cannot bypass UI checks.
+  if (pathA.case_id !== pathB.case_id) {
+    throw new Error('Paths must belong to the same case');
+  }
   if (pathA.question.trim() !== pathB.question.trim()) {
     throw new Error('Paths must answer the same exact question');
   }
+  if (pathA.id === pathB.id) {
+    throw new Error('Paths must have distinct path IDs');
+  }
+  if (pathA.analyst_id === pathB.analyst_id) {
+    throw new Error('Paths must have distinct analyst IDs');
+  }
+  if (!evidenceMatches(pathA.evidence, pathB.evidence)) {
+    throw new Error('Paths must use the same evidence packet (ordered IDs and exact text)');
+  }
+  assertReviewerDecisions(decisions, pathA, pathB, 'decisions');
 
   const mapA = new Map(pathA.units.map(u => [u.id, u]));
   const mapB = new Map(pathB.units.map(u => [u.id, u]));
@@ -206,7 +220,7 @@ function metrics(a, b, decisions, events, evidence) {
       evidence.filter(e => e.status === 'both').length,
       evidence.filter(e => e.status !== 'unused').length,
       'no evidence referenced by either analyst'),
-    review_coverage_ratio: ratio(reviewed, Math.max(a.units.length, b.units.length, 1), 'no units to review'),
+    review_coverage_ratio: ratio(reviewed, Math.max(a.units.length, b.units.length), 'no units to review'),
   };
 }
 

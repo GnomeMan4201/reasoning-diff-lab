@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { assertReasoningPath, assertReviewerDecisions } from '../src/model.js';
+import { assertReasoningPath, assertReviewerDecisions, evidenceMatches } from '../src/model.js';
 
 function basePath(overrides = {}) {
   return {
@@ -66,4 +66,27 @@ test('reviewer decisions: rejects unknown units, invalid decision, many-to-one, 
 test('reviewer decisions: valid same_position with contradiction on related passes', () => {
   const a = basePath(), b = basePath({ id: 'p2', analyst_id: 'a2', units: [{ id: 'V1', type: 'claim', text: 'x', confirmed: true }] });
   assert.equal(assertReviewerDecisions([{ a: 'U1', b: 'V1', decision: 'related', relation: 'contradiction' }], a, b), true);
+});
+
+test('comparison provenance identifiers must be non-empty canonical strings', () => {
+  for (const key of ['id', 'case_id', 'analyst_id']) {
+    for (const value of [42, ' ', ' padded ']) {
+      assert.throws(() => assertReasoningPath(basePath({ [key]: value })), new RegExp(`${key} is required`));
+    }
+  }
+  assert.throws(() => assertReasoningPath(basePath({ question: 42 })), /question is required/);
+});
+
+test('evidence identity and text must be non-blank strings', () => {
+  assert.throws(() => assertReasoningPath(basePath({ evidence: [{ id: 'E1', text: 42 }] })), /text is required/);
+  assert.throws(() => assertReasoningPath(basePath({ evidence: [{ id: 1, text: 'evidence' }] })), /id is required/);
+});
+
+
+test('model evidence matching rejects malformed and altered packet entries', () => {
+  const evidence = [{ id: 'E1', text: 'original' }];
+  assert.equal(evidenceMatches(evidence, [{ id: 'E1', text: 'changed' }]), false);
+  assert.equal(evidenceMatches([null], [null]), false);
+  assert.equal(evidenceMatches(evidence, [null]), false);
+  assert.equal(evidenceMatches(evidence, structuredClone(evidence)), true);
 });

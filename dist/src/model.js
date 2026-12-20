@@ -17,11 +17,23 @@ export const MATCH_SOURCES = new Set(['suggested', 'manual']);
 export const REVIEW_MODES = new Set(['blind', 'suggested_hidden_score', 'suggested_visible_score']);
 
 function pushIf(errors, cond, msg) { if (cond) errors.push(msg); }
+function isCanonicalId(value) { return typeof value === 'string' && value.length > 0 && value.trim() === value; }
+function isNonBlankString(value) { return typeof value === 'string' && value.trim().length > 0; }
+
+// Exact ordered evidence identity is a shared model invariant, not a UI rule.
+export function evidenceMatches(expected = [], actual = []) {
+  if (!Array.isArray(expected) || !Array.isArray(actual) || expected.length !== actual.length) return false;
+  return expected.every((item, index) => {
+    const candidate = actual[index];
+    return Boolean(item && candidate && isCanonicalId(item.id) && isNonBlankString(item.text) &&
+      item.id === candidate.id && item.text === candidate.text);
+  });
+}
 
 export function assertEvidenceItem(e, label, errors) {
   if (!e || typeof e !== 'object') { errors.push(`${label} must be an object`); return; }
-  pushIf(errors, !e.id, `${label}.id is required`);
-  pushIf(errors, !e.text, `${label}.text is required`);
+  pushIf(errors, !isCanonicalId(e.id), `${label}.id is required and must be a non-empty trimmed string`);
+  pushIf(errors, !isNonBlankString(e.text), `${label}.text is required and must be a non-blank string`);
 }
 
 export function assertReasoningUnit(u, label, errors, evidenceIds) {
@@ -46,10 +58,10 @@ export function assertReasoningUnit(u, label, errors, evidenceIds) {
 export function assertReasoningPath(path, label = 'path') {
   const errors = [];
   if (!path || typeof path !== 'object') { throw new Error(`${label} must be an object`); }
-  pushIf(errors, !path.id, `${label}.id is required`);
-  pushIf(errors, !path.case_id, `${label}.case_id is required`);
-  pushIf(errors, !path.analyst_id, `${label}.analyst_id is required`);
-  pushIf(errors, !path.question, `${label}.question is required`);
+  pushIf(errors, !isCanonicalId(path.id), `${label}.id is required and must be a non-empty trimmed string`);
+  pushIf(errors, !isCanonicalId(path.case_id), `${label}.case_id is required and must be a non-empty trimmed string`);
+  pushIf(errors, !isCanonicalId(path.analyst_id), `${label}.analyst_id is required and must be a non-empty trimmed string`);
+  pushIf(errors, !isNonBlankString(path.question), `${label}.question is required and must be a non-blank string`);
   pushIf(errors, !Array.isArray(path.evidence), `${label}.evidence must be an array`);
   pushIf(errors, !Array.isArray(path.units), `${label}.units must be an array`);
   if (errors.length) throw new Error(errors.join('\n'));

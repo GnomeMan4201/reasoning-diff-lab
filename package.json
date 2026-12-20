@@ -1,6 +1,6 @@
 {
   "name": "reasoning-diff-lab",
-  "version": "2.0.1",
+  "version": "2.0.2-rc.1",
   "private": true,
   "type": "module",
   "description": "A local-first research instrument for pilot-testing whether comparing two independently produced structured reasoning paths reveals useful, non-obvious divergences.",
@@ -10,7 +10,10 @@
     "start": "node scripts/serve.js",
     "compare": "node cli/compare.js",
     "analyze": "node cli/analyze.js",
-    "verify": "npm test && npm run build && node scripts/smoke.js"
+    "verify": "npm test && npm run check:dist && node scripts/smoke.js",
+    "check:dist": "node scripts/build.js --check"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  }
 }

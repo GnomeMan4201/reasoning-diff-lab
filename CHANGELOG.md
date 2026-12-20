@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — v2.0.2-rc.1
+
+- Engine v2.0.2-rc.1 rejects incompatible case IDs, duplicate declared path/analyst IDs, and non-identical ordered evidence packets before comparison.
+- Reject ambiguous or invalid provenance identifiers and non-string evidence text at input validation.
+- Report undefined review coverage for two empty paths; retain zero for a non-empty unreviewed path.
+- Centralize ordered evidence matching in the domain model; preserve the previous helper export.
+- Rebuild all tracked distribution files and check that they match a clean build before smoke testing; static assets resolve within the distribution at a nested URL.
+- Add regression tests and use a separate candidate browser storage key. The frozen v2.0.1 instrument and its empirical protocol remain unchanged. A new participant release requires explicit review and cold rehearsal.
+
 ## v2.0.1
 
 Pre-pilot safety and measurement patch. This release does not change the reasoning taxonomy, matcher weights, engine rules, event catalog, scoring thresholds, analysis formulas, or the three pilot research questions.

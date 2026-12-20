@@ -10,6 +10,12 @@ A local-first research instrument for pilot-testing one hypothesis:
 >
 > The pilot instrument is frozen on [`release/v2.0.1`](https://github.com/GnomeMan4201/reasoning-diff-lab/tree/release/v2.0.1). Use the [readiness audit](docs/PRE_PILOT_READINESS_AUDIT.md), [session checklist](docs/PILOT_SESSION_CHECKLIST.md), and [runbook](PILOT_RUNBOOK.md).
 
+## Development candidate (v2.0.2-rc.1)
+
+This development candidate is **not a pilot release**. The frozen `release/v2.0.1` branch, its evidence, runbook, and prior results remain unchanged. Before adopting a subsequent candidate for participants, review its changes, version the pilot instrument explicitly, and complete the operational readiness gate for that exact release.
+
+The candidate engine identifies itself as `2.0.2-rc.1` (the frozen v2.0.1 application ships engine `2.0.0`). The candidate enforces the same case, question, distinct declared path/analyst IDs, and exact ordered evidence packet at the comparison engine boundary (including direct CLI/API callers). Empty-path review coverage is undefined rather than zero. Distinct IDs alone do not demonstrate actual independence. The candidate uses a separate browser storage key and does not delete or migrate frozen-release local state. The divergence rules, matched-case fixtures, and empirical status are unchanged.
+
 ## Why this exists
 
 Investigations preserve evidence and final conclusions more reliably than the assumptions, alternatives, confidence changes, and dependency chains connecting them. Reasoning Diff Lab makes two independently authored reasoning paths inspectable. A separate reviewer aligns comparable units, assesses contradiction independently, and a deterministic engine reports differences in evidence use, dependencies, confidence, declared support, and conclusions.
@@ -79,6 +85,8 @@ Requires Node.js 20 or newer and has zero runtime dependencies.
 npm run verify
 npm start
 ```
+
+`npm run verify` checks the committed `dist/` against a fresh temporary build before running its smoke checks, without changing the committed files. Use `npm run build` to regenerate `dist/` deliberately after editing sources, then include all resulting distribution changes.
 
 `npm start` serves on `http://127.0.0.1:4173` by default.
 

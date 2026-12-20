@@ -1,17 +1,17 @@
-import { assertReasoningPath, assertReviewerDecisions } from '../src/model.js';
+import { assertReasoningPath, assertReviewerDecisions, evidenceMatches } from '../src/model.js';
 import { suggestCandidateMatches } from '../src/matcher.js';
 import { compare } from '../src/engine.js';
 import { toMarkdown, toCsv } from '../src/report.js';
 import { splitProse, finalizeDrafts } from '../src/prose_split.js';
 import {
   suggestionOutcome,
-  evidenceMatches,
   resetCaseState,
   buildSessionLog,
 } from '../src/pilot_session.js';
 
 const $ = id => document.getElementById(id);
-const STORAGE_KEY = 'rdl-session-v2.0.1';
+// Do not read or overwrite local pilot state from the frozen release.
+const STORAGE_KEY = 'rdl-session-v2.0.2-rc.1';
 const DEMO_CASE_ID = 'demo-training';
 
 function emptyState() {
