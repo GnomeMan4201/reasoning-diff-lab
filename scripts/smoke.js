@@ -5,9 +5,12 @@ import assert from 'node:assert/strict';
 const root = path.resolve(new URL('.', import.meta.url).pathname, '..');
 const dist = path.join(root, 'dist');
 
-const { compare } = await import(path.join(dist, 'src', 'engine.js'));
+const { compare, ENGINE_VERSION } = await import(path.join(dist, 'src', 'engine.js'));
 const { toMarkdown, toCsv } = await import(path.join(dist, 'src', 'report.js'));
-const { suggestionOutcome, evidenceMatches } = await import(path.join(dist, 'src', 'pilot_session.js'));
+const { suggestionOutcome } = await import(path.join(dist, 'src', 'pilot_session.js'));
+const { evidenceMatches } = await import(path.join(dist, 'src', 'model.js'));
+const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+assert.equal(ENGINE_VERSION, pkg.version, 'engine and development candidate versions disagree');
 
 let totalEvents = 0;
 for (const dir of ['case-01-straightforward', 'case-02-ambiguous', 'case-03-noisy']) {
@@ -43,9 +46,15 @@ for (const id of ['resetSessionBtn', 'importPathA', 'importPathB', 'downloadBase
   assert.ok(html.includes(`id="${id}"`), `built UI missing ${id}`);
 }
 assert.ok(app.includes("participant.json"), 'pilot UI does not load participant-safe packets');
-assert.ok(app.includes("../fixtures/demo"), 'pilot UI does not use a separate demo fixture');
+assert.ok(app.includes("./fixtures/demo"), 'pilot UI does not use a separate demo fixture');
 assert.ok(app.includes("Analyst roles cannot open reviewer materials"), 'pilot UI lacks reviewer-screen guard');
 assert.equal(suggestionOutcome('unrelated'), 'rejected');
+// Reject imports or fixture paths that depend on the repository outside dist.
+assert.ok(!app.includes('../src/') && !app.includes('../fixtures/'), 'built app references assets outside dist');
+for (const [, specifier] of app.matchAll(/from\s+['"]([^'"]+)['"]/g)) {
+  assert.ok(specifier.startsWith('./src/'), `unexpected browser module specifier: ${specifier}`);
+  assert.ok(fs.existsSync(path.resolve(dist, specifier)), `missing browser module: ${specifier}`);
+}
 
 assert.equal(totalEvents, 22, 'Frozen fixture total changed');
 console.log(`Smoke test passed on built artifact: ${totalEvents} total events across 3 cases; pilot safety boundaries present.`);

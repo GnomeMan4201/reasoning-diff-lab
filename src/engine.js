@@ -9,10 +9,9 @@
 //     exact reviewer decision (or absence of one) that produced it.
 'use strict';
 
-import { assertReasoningPath, assertReviewerDecisions } from './model.js';
-import { evidenceMatches } from './pilot_session.js';
+import { assertReasoningPath, assertReviewerDecisions, evidenceMatches } from './model.js';
 
-export const ENGINE_VERSION = '2.0.1';
+export const ENGINE_VERSION = '2.0.2-rc.1';
 
 export function compare(pathA, pathB, decisions = []) {
   assertReasoningPath(pathA, 'pathA');

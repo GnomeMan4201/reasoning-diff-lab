@@ -14,7 +14,7 @@ A local-first research instrument for pilot-testing one hypothesis:
 
 This development candidate is **not a pilot release**. The frozen `release/v2.0.1` branch, its evidence, runbook, and prior results remain unchanged. Before adopting a subsequent candidate for participants, review its changes, version the pilot instrument explicitly, and complete the operational readiness gate for that exact release.
 
-The candidate enforces the same case, question, distinct declared path/analyst IDs, and exact ordered evidence packet at the comparison engine boundary (including direct CLI/API callers). Empty-path review coverage is undefined rather than zero. Distinct IDs alone do not demonstrate actual independence. The candidate uses a separate browser storage key and does not delete or migrate frozen-release local state. The divergence rules, matched-case fixtures, and empirical status are unchanged.
+The candidate engine identifies itself as `2.0.2-rc.1` (the frozen v2.0.1 application ships engine `2.0.0`). The candidate enforces the same case, question, distinct declared path/analyst IDs, and exact ordered evidence packet at the comparison engine boundary (including direct CLI/API callers). Empty-path review coverage is undefined rather than zero. Distinct IDs alone do not demonstrate actual independence. The candidate uses a separate browser storage key and does not delete or migrate frozen-release local state. The divergence rules, matched-case fixtures, and empirical status are unchanged.
 
 ## Why this exists
 
@@ -85,6 +85,8 @@ Requires Node.js 20 or newer and has zero runtime dependencies.
 npm run verify
 npm start
 ```
+
+`npm run verify` checks the committed `dist/` against a fresh temporary build before running its smoke checks, without changing the committed files. Use `npm run build` to regenerate `dist/` deliberately after editing sources, then include all resulting distribution changes.
 
 `npm start` serves on `http://127.0.0.1:4173` by default.
 

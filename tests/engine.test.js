@@ -228,3 +228,13 @@ test('review coverage is zero when one non-empty path has no reviewed pairs', ()
   const ratio = compare(path_('a', [u('A1', 'observation', 'x')]), path_('b', [])).metrics.review_coverage_ratio;
   assert.deepEqual(ratio, { value: 0, numerator: 0, denominator: 1, note: null });
 });
+
+
+test('candidate report and event provenance never reuse the frozen engine version', () => {
+  const a = path_('a', [u('A1', 'observation', 'x')]);
+  const b = path_('b', []);
+  const out = compare(a, b, []);
+  assert.equal(out.engine_version, '2.0.2-rc.1');
+  assert.ok(out.events.length > 0);
+  assert.ok(out.events.every(e => e.engine_version === '2.0.2-rc.1'));
+});

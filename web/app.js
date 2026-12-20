@@ -1,11 +1,10 @@
-import { assertReasoningPath, assertReviewerDecisions } from '../src/model.js';
+import { assertReasoningPath, assertReviewerDecisions, evidenceMatches } from '../src/model.js';
 import { suggestCandidateMatches } from '../src/matcher.js';
 import { compare } from '../src/engine.js';
 import { toMarkdown, toCsv } from '../src/report.js';
 import { splitProse, finalizeDrafts } from '../src/prose_split.js';
 import {
   suggestionOutcome,
-  evidenceMatches,
   resetCaseState,
   buildSessionLog,
 } from '../src/pilot_session.js';

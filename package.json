@@ -10,7 +10,10 @@
     "start": "node scripts/serve.js",
     "compare": "node cli/compare.js",
     "analyze": "node cli/analyze.js",
-    "verify": "npm test && npm run build && node scripts/smoke.js"
+    "verify": "npm test && npm run check:dist && node scripts/smoke.js",
+    "check:dist": "node scripts/build.js --check"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  }
 }

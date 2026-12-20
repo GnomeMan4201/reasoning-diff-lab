@@ -20,6 +20,16 @@ function pushIf(errors, cond, msg) { if (cond) errors.push(msg); }
 function isCanonicalId(value) { return typeof value === 'string' && value.length > 0 && value.trim() === value; }
 function isNonBlankString(value) { return typeof value === 'string' && value.trim().length > 0; }
 
+// Exact ordered evidence identity is a shared model invariant, not a UI rule.
+export function evidenceMatches(expected = [], actual = []) {
+  if (!Array.isArray(expected) || !Array.isArray(actual) || expected.length !== actual.length) return false;
+  return expected.every((item, index) => {
+    const candidate = actual[index];
+    return Boolean(item && candidate && isCanonicalId(item.id) && isNonBlankString(item.text) &&
+      item.id === candidate.id && item.text === candidate.text);
+  });
+}
+
 export function assertEvidenceItem(e, label, errors) {
   if (!e || typeof e !== 'object') { errors.push(`${label} must be an object`); return; }
   pushIf(errors, !isCanonicalId(e.id), `${label}.id is required and must be a non-empty trimmed string`);

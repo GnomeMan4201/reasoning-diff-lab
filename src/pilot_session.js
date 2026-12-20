@@ -11,13 +11,8 @@ export function suggestionOutcome(decision) {
   return decision === 'unrelated' ? 'rejected' : 'accepted';
 }
 
-export function evidenceMatches(expected = [], actual = []) {
-  if (!Array.isArray(expected) || !Array.isArray(actual) || expected.length !== actual.length) return false;
-  return expected.every((item, index) => {
-    const candidate = actual[index];
-    return candidate && item.id === candidate.id && item.text === candidate.text;
-  });
-}
+// Preserve the previous helper export for callers while centralizing the invariant.
+export { evidenceMatches } from './model.js';
 
 export function resetCaseState(state, nextCaseId = state.caseId) {
   return {

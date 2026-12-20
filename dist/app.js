@@ -1,14 +1,13 @@
-import { assertReasoningPath, assertReviewerDecisions } from '../src/model.js';
-import { suggestCandidateMatches } from '../src/matcher.js';
-import { compare } from '../src/engine.js';
-import { toMarkdown, toCsv } from '../src/report.js';
-import { splitProse, finalizeDrafts } from '../src/prose_split.js';
+import { assertReasoningPath, assertReviewerDecisions, evidenceMatches } from './src/model.js';
+import { suggestCandidateMatches } from './src/matcher.js';
+import { compare } from './src/engine.js';
+import { toMarkdown, toCsv } from './src/report.js';
+import { splitProse, finalizeDrafts } from './src/prose_split.js';
 import {
   suggestionOutcome,
-  evidenceMatches,
   resetCaseState,
   buildSessionLog,
-} from '../src/pilot_session.js';
+} from './src/pilot_session.js';
 
 const $ = id => document.getElementById(id);
 // Do not read or overwrite local pilot state from the frozen release.
@@ -159,7 +158,7 @@ $('baselineMinutes').addEventListener('input', () => {
 });
 
 function caseBase(caseId = state.caseId) {
-  return caseId === DEMO_CASE_ID ? '../fixtures/demo' : `../fixtures/cases/${caseId}`;
+  return caseId === DEMO_CASE_ID ? './fixtures/demo' : `./fixtures/cases/${caseId}`;
 }
 
 async function loadCase() {
