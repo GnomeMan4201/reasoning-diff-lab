@@ -23,7 +23,8 @@ for (const dir of ['case-01-straightforward', 'case-02-ambiguous', 'case-03-nois
   assert.equal(evidenceMatches(participant.evidence, b.evidence), true, `${dir} participant evidence differs from path B`);
 
   const out = compare(a, b, rd.decisions);
-  assert.ok(out.events.length > 0, `${dir} produced no events`);
+  const expectedEvents = { 'case-01-straightforward': 6, 'case-02-ambiguous': 10, 'case-03-noisy': 6 };
+  assert.equal(out.events.length, expectedEvents[dir], `${dir} fixture event count changed`);
   const md = toMarkdown(out);
   assert.ok(md.includes('does not determine truth'));
   const csv = toCsv(out);
@@ -46,4 +47,5 @@ assert.ok(app.includes("../fixtures/demo"), 'pilot UI does not use a separate de
 assert.ok(app.includes("Analyst roles cannot open reviewer materials"), 'pilot UI lacks reviewer-screen guard');
 assert.equal(suggestionOutcome('unrelated'), 'rejected');
 
+assert.equal(totalEvents, 22, 'Frozen fixture total changed');
 console.log(`Smoke test passed on built artifact: ${totalEvents} total events across 3 cases; pilot safety boundaries present.`);

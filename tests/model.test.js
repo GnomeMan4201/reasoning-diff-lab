@@ -67,3 +67,17 @@ test('reviewer decisions: valid same_position with contradiction on related pass
   const a = basePath(), b = basePath({ id: 'p2', analyst_id: 'a2', units: [{ id: 'V1', type: 'claim', text: 'x', confirmed: true }] });
   assert.equal(assertReviewerDecisions([{ a: 'U1', b: 'V1', decision: 'related', relation: 'contradiction' }], a, b), true);
 });
+
+test('comparison provenance identifiers must be non-empty canonical strings', () => {
+  for (const key of ['id', 'case_id', 'analyst_id']) {
+    for (const value of [42, ' ', ' padded ']) {
+      assert.throws(() => assertReasoningPath(basePath({ [key]: value })), new RegExp(`${key} is required`));
+    }
+  }
+  assert.throws(() => assertReasoningPath(basePath({ question: 42 })), /question is required/);
+});
+
+test('evidence identity and text must be non-blank strings', () => {
+  assert.throws(() => assertReasoningPath(basePath({ evidence: [{ id: 'E1', text: 42 }] })), /text is required/);
+  assert.throws(() => assertReasoningPath(basePath({ evidence: [{ id: 1, text: 'evidence' }] })), /id is required/);
+});

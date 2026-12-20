@@ -11,7 +11,8 @@ import {
 } from '../src/pilot_session.js';
 
 const $ = id => document.getElementById(id);
-const STORAGE_KEY = 'rdl-session-v2.0.1';
+// Do not read or overwrite local pilot state from the frozen release.
+const STORAGE_KEY = 'rdl-session-v2.0.2-rc.1';
 const DEMO_CASE_ID = 'demo-training';
 
 function emptyState() {
